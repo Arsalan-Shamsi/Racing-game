@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Cops &amp; Robbers</title>
+<style>
+  :root {
+    --bg: #0e1117;
+    --panel: #161b22;
+    --accent: #4f9dff;
+    --cop: #4f9dff;
+    --robber: #ff5d5d;
+    --text: #e6edf3;
+    --muted: #8b949e;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    height: 100%;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    overflow: hidden;
+  }
+  #game-wrap {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  canvas {
+    background: #1b2230;
+    border-radius: 8px;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+    max-width: 100%;
+    max-height: 100%;
+  }
+  .overlay {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: rgba(8, 11, 16, 0.82);
+    backdrop-filter: blur(4px);
+    text-align: center;
+    padding: 24px;
+  }
+  .overlay.hidden { display: none; }
+  h1 {
+    font-size: clamp(32px, 6vw, 56px);
+    letter-spacing: 1px;
+    margin-bottom: 8px;
+  }
+  h1 .cop { color: var(--cop); }
+  h1 .robber { color: var(--robber); }
+  .subtitle { color: var(--muted); margin-bottom: 28px; max-width: 520px; line-height: 1.5; }
+  .choices { display: flex; gap: 18px; flex-wrap: wrap; justify-content: center; }
+  .card {
+    background: var(--panel);
+    border: 2px solid #2a313c;
+    border-radius: 12px;
+    padding: 22px 26px;
+    width: 220px;
+    cursor: pointer;
+    transition: transform 0.12s ease, border-color 0.12s ease;
+  }
+  .card:hover { transform: translateY(-4px); }
+  .card.cop:hover { border-color: var(--cop); }
+  .card.robber:hover { border-color: var(--robber); }
+  .card .emoji { font-size: 46px; }
+  .card h2 { margin: 10px 0 6px; font-size: 22px; }
+  .card.cop h2 { color: var(--cop); }
+  .card.robber h2 { color: var(--robber); }
+  .card p { color: var(--muted); font-size: 14px; line-height: 1.4; }
+  .difficulty { margin-top: 26px; display: flex; gap: 10px; align-items: center; }
+  .difficulty span { color: var(--muted); font-size: 14px; }
+  .diff-btn {
+    background: var(--panel);
+    color: var(--text);
+    border: 1px solid #2a313c;
+    border-radius: 8px;
+    padding: 8px 16px;
+    cursor: pointer;
+    font-size: 14px;
+  }
+  .diff-btn.active { border-color: var(--accent); background: #1d2735; }
+  .result-title { font-size: clamp(34px, 7vw, 60px); margin-bottom: 10px; }
+  .result-title.win { color: #4ade80; }
+  .result-title.lose { color: var(--robber); }
+  .play-btn {
+    margin-top: 26px;
+    background: var(--accent);
+    color: #06223f;
+    border: none;
+    border-radius: 8px;
+    padding: 14px 34px;
+    font-size: 17px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .play-btn:hover { filter: brightness(1.08); }
+  .hint { color: var(--muted); font-size: 13px; margin-top: 18px; }
+  kbd {
+    background: #2a313c; border-radius: 4px; padding: 2px 7px;
+    font-family: ui-monospace, monospace; font-size: 12px;
+  }
+</style>
+</head>
+<body>
+<div id="game-wrap">
+  <canvas id="game" width="900" height="600"></canvas>
+
+  <!-- Start / menu overlay -->
+  <div id="menu" class="overlay">
+    <h1><span class="cop">Cops</span> &amp; <span class="robber">Robbers</span></h1>
+    <p class="subtitle">
+      Choose your side. As the <strong>Cop</strong>, hunt down the robber before time runs out.
+      As the <strong>Robber</strong>, stay free for <strong>5 minutes</strong> to win.
+    </p>
+    <div class="choices">
+      <div class="card cop" data-role="cop">
+        <div class="emoji">👮</div>
+        <h2>Play as Cop</h2>
+        <p>Chase and catch the robber before the clock hits zero.</p>
+      </div>
+      <div class="card robber" data-role="robber">
+        <div class="emoji">🦹</div>
+        <h2>Play as Robber</h2>
+        <p>Evade the cop and survive the full five minutes.</p>
+      </div>
+    </div>
+    <div class="difficulty">
+      <span>AI difficulty:</span>
+      <button class="diff-btn" data-diff="easy">Easy</button>
+      <button class="diff-btn active" data-diff="normal">Normal</button>
+      <button class="diff-btn" data-diff="hard">Hard</button>
+    </div>
+    <p class="hint">Move with <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or arrow keys</p>
+  </div>
+
+  <!-- Result overlay -->
+  <div id="result" class="overlay hidden">
+    <h2 id="result-title" class="result-title"></h2>
+    <p id="result-text" class="subtitle"></p>
+    <button id="play-again" class="play-btn">Play Again</button>
+  </div>
+</div>
+
+<script src="game.js"></script>
+</body>
+</html>
